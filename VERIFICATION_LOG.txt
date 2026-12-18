@@ -1,0 +1,12 @@
+'CF028.cf3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CentralFibre.example_weights' depends on axioms: [propext]
+'CentralFibre.central_autocorrelation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CF030.T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CF030.T_exactSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CFNHoleFree.recomb_signed_eq' depends on axioms: [propext, Quot.sound]
+'CFNHoleFree.hereditary_hole_free_domination' depends on axioms: [propext, Quot.sound]
+'CFNHoleFree.A_H6_fails_CF4' depends on axioms: [propext, Quot.sound]
+'CFNHoleFree.H6_no_4cycle' does not depend on any axioms
+'CFNUniformR4.signed_double_le_zero' depends on axioms: [propext, Quot.sound]
+'CFNUniformR4.chatgpt_core_bound' depends on axioms: [propext, Quot.sound]
+'CFNUniformR4.W6_family_ratio_6' depends on axioms: [propext, Classical.choice, Quot.sound]

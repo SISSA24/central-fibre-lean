@@ -1,0 +1,290 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title[Central Fibre Maximality on $\{0,1\}^d$]{%
+  Central Fibre Maximality for Half-Cardinality Subsets of $\{0,1\}^d$:\\
+  A Lean~4 Formalization in Dimension~$3$ and Counterexamples for $d \ge 4$%
+}
+
+\author{Aissa EL Moussaoui}
+\address{Independent Researcher}
+\date{December 18, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Given a finite multiset $A = (a_1,\dots,a_N)$ of binary vectors in $\{0,1\}^d$ with $N$ even, define the half-cardinality fibre $F_A(y)$ to be the number of labelled index subsets $I \subseteq \{1,\dots,N\}$ of cardinality $|I| = N/2$ whose coordinate sum equals $y$. When the central target $c = \frac{1}{2}\sum_{i=1}^N a_i$ is accessible ($F_A(c) > 0$), one naturally asks whether $F_A(c) \ge F_A(y)$ for all $y \in \Z^d$. Call this property $\mathrm{CF}_d$.
+
+We establish a sharp dimensional threshold between $d = 3$ and $d = 4$, completely verified in the Lean~4.28.0 proof assistant with zero \texttt{sorry} and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}):
+\begin{enumerate}
+  \item $\mathrm{CF}_3$ holds universally for every finite multiset in $\{0,1\}^3$ (\texttt{CF028.cf3}).
+  \item $\mathrm{CF}_4$ fails minimally at $N = 8$ columns, with central fibre $2$ and competing half-cardinality fibres of size $4$ (\texttt{CentralFibre.example\_weights}).
+  \item For every $d \ge 4$, every twisted affine plane in $\{0,1\}^d$ admits an $8$-column dressing by two pairs with central fibre $2$ and a half-cardinality competitor of size $4$ (\texttt{CF030.T}, \texttt{CF030.T\_exactSupport}).
+  \item On any $2$-torsion-free abelian group, the absence of hereditary central holes implies central maximality for all targets (\texttt{CFNHoleFree.hereditary\_hole\_free\_domination}). Yet $\mathrm{CF}_4$ also fails without any twisted affine plane: an $8$-column multiset built on a $6$-vertex Hadamard-$3$ core has central fibre $2 < 3$ and zero binary $4$-cycles (\texttt{CFNHoleFree.A\_H6\_fails\_CF4}, \texttt{CFNHoleFree.H6\_no\_4cycle}).
+  \item On any $2$-torsion-free abelian group, paired elements obey an autocorrelation bound and a Dickson-core master inequality (\texttt{CFNUniformR4.signed\_double\_le\_zero}, \texttt{CFNUniformR4.chatgpt\_core\_bound}) ensuring that the worst-case ratio $R_4(N) = \sup_A \max_y F_A(y)/F_A(c)$ is uniformly bounded in $N$. Moreover, an explicit infinite family of length $10 + 2m$ in $\{0,1\}^4$ achieves exact ratio $6$ for all $m \ge 0$ (\texttt{CFNUniformR4.W6\_family\_ratio\_6}).
+\end{enumerate}
+We also discuss potential prior art under alternative terminology and formulate two open problems on circuit-excess characterizations and the exact value of $\sup_N R_4(N)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $d \ge 1$ and let $A = (a_1, \dots, a_N)$ be a finite list (multiset of labelled occurrences) of vectors in the binary hypercube $\{0,1\}^d$. For every subset of indices $I \subseteq \{1, \dots, N\}$, its \emph{centred signed score} is the augmented vector
+\[
+  s(I) = \left(2\sum_{i \in I} a_i - \sum_{i=1}^N a_i,\; 2|I| - N\right) \in \Z^{d+1}.
+\]
+Equivalently, setting $\varepsilon_i = 1$ for $i \in I$ and $\varepsilon_i = -1$ for $i \notin I$, we have
+\[
+  s(I) = \sum_{i=1}^N \varepsilon_i b_i, \qquad b_i := (a_i, 1) \in \Z^{d+1}.
+\]
+For any target $t \in \Z^{d+1}$, let
+\[
+  F_A(t) := \#\left\{ \varepsilon \in \{-1,+1\}^N : \sum_{i=1}^N \varepsilon_i b_i = t \right\}
+\]
+denote the corresponding fibre count. Notice that the final coordinate $t_{d+1} = 0$ encodes the \emph{half-cardinality constraint} $|I| = N/2$ (forcing $N$ to be even), while $t = 0$ encodes the exact \emph{central fibre}: $|I| = N/2$ and $\sum_{i \in I} a_i = \frac{1}{2}\sum_{i=1}^N a_i$ simultaneously in all $d$ coordinates.
+
+Because $F_A(t) = F_A(-t)$ is symmetric around the origin and sums of symmetric independent variables are often unimodal, it is natural to ask whether the following property $\mathrm{CF}_d$ holds:
+\[
+  \mathrm{CF}_d:\quad \forall A \in (\{0,1\}^d)^*,\; \forall t \in \Z^{d+1},\quad
+  \bigl(t_{d+1} = 0 \;\land\; F_A(0) > 0\bigr) \implies F_A(t) \le F_A(0).
+\]
+Notice that the accessibility hypothesis $F_A(0) > 0$ is essential: even when $\sum_{i=1}^N a_i$ is coordinatewise even and $N$ is even, the central fibre may be empty (for example, $A = \{000, 110, 101, 011\}$ in $\{0,1\}^3$).
+
+This paper establishes and formally verifies in Lean~4.28.0 a sharp dimensional phase transition between $d = 3$ and $d = 4$, together with structural results governing failure mechanisms and uniform boundedness in dimension~$4$.
+
+\begin{theorem}[Universal central maximality in dimension $3$ --- \texttt{CF028.cf3}]
+\label{thm:cf3}
+Property $\mathrm{CF}_3$ holds: for every finite list $A$ of vectors in $\{0,1\}^3$ and every target $t \in \Z^4$ with $t_4 = 0$, if $F_A(0) > 0$ then $F_A(t) \le F_A(0)$.
+\end{theorem}
+
+\begin{theorem}[Failure in dimension $4$ --- \texttt{CentralFibre.example\_weights}]
+\label{thm:cf4-min}
+Property $\mathrm{CF}_4$ fails for $N = 8$. Specifically, there exists an $8$-column list $A$ in $\{0,1\}^4$ (encoded in base~$8$ per coordinate as $[73, 513, 520, 64, 9, 9, 576, 576]$, corresponding to the half-cardinality sum $1170$) satisfying
+\[
+  F_A(0) = 2 < 4 = F_A(t) = F_A(-t)
+\]
+for a half-cardinality competitor $t$ (sum $1171$ and $1169$ in the base-$8$ encoding).
+\end{theorem}
+
+To formulate the general obstruction in all dimensions $d \ge 4$, define a \emph{twisted affine plane} in $\{0,1\}^d$ to be a quadruple of vertices $p_0, p_1, p_2, p_3 \in \{0,1\}^d$ such that:
+\begin{enumerate}
+  \item every coordinate $i \in \{1,\dots,d\}$ satisfies $p_{3,i} = p_{0,i} \oplus p_{1,i} \oplus p_{2,i}$ (even parity over $\mathbb{F}_2$); and
+  \item each of the three non-trivial balanced partitions $(0,1,1,0)$, $(0,1,0,1)$, and $(0,0,1,1)$ appears (up to bitwise complement) in at least one coordinate.
+\end{enumerate}
+
+\begin{theorem}[Obstruction for all $d \ge 4$ --- \texttt{CF030.T}, \texttt{CF030.T\_exactSupport}]
+\label{thm:T}
+For every $d \ge 4$ and every twisted affine plane $(p_0,p_1,p_2,p_3)$ in $\{0,1\}^d$, there exist vectors $x, y \in \{0,1\}^d$ and a target $t \in \Z^{d+1}$ with $t_{d+1} = 0$ such that the $8$-column list $A = [p_0, p_1, p_2, p_3, x, x, y, y]$ satisfies:
+\begin{itemize}
+  \item precisely $p_0, p_1, p_2, p_3$ have odd multiplicity in $A$;
+  \item $F_A(0) = 2$ and $F_A(t) = 4$.
+\end{itemize}
+\end{theorem}
+
+Next, consider an abstract $2$-torsion-free abelian group $G$ (meaning $a + a = 0 \implies a = 0$). For a list $xs$ of elements of $G$, write $T_{xs}(s)$ for the number of sign assignments $\varepsilon \in \{-1,+1\}^{|xs|}$ with $\sum \varepsilon_i xs_i = s$. A \emph{central hole} is a list $ys$ with $T_{ys}(0) = 0$.
+
+\begin{theorem}[Hole-free domination and twisted-plane-free failure]
+\label{thm:holefree}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(\texttt{CFNHoleFree.recomb\_signed\_eq}, \texttt{CFNHoleFree.hereditary\_hole\_free\_domination})}
+  Let $G$ be a $2$-torsion-free abelian group and $xs$ a finite list in $G$. Then the recombination identity holds exactly: for all $s, d \in G$, $\mathrm{recomb}(xs, d, T_{(\cdot)}(s)) = T_{xs}(s+d)\,T_{xs}(s-d)$. Consequently, if every reachable even residual $ys$ of $xs$ satisfies $T_{ys}(0) > 0$, then $T_{xs}(s) \le T_{xs}(0)$ for all $s \in G$.
+  \item \emph{(\texttt{CFNHoleFree.A\_H6\_fails\_CF4}, \texttt{CFNHoleFree.H6\_no\_4cycle})}
+  In $\{0,1\}^4$, the $6$-vertex Hadamard-$3$ core
+  \[
+    H_6 = [0000,\, 1111,\, 0111,\, 1011,\, 1101,\, 1110]
+  \]
+  is a central hole ($T_{H_6}(0) = 0$) containing no binary $4$-cycle (hence no twisted affine plane). Adjoining one pair of $1111$ yields an $8$-column list $A_{H_6} = H_6 \cup \{1111, 1111\}$ with $T_{A_{H_6}}(0) = 2 < 3 = T_{A_{H_6}}(0,0,2,2,0)$.
+\end{enumerate}
+\end{theorem}
+
+Finally, let $R_d(N) := \sup \{ \max_{t_{d+1}=0} F_A(t) / F_A(0) : A \in (\{0,1\}^d)^N,\; F_A(0) > 0 \}$. Although $\mathrm{CF}_4$ fails, the failure ratio does not blow up with $N$.
+
+\begin{theorem}[Dickson-core bound and infinite ratio-$6$ family]
+\label{thm:uniform}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(\texttt{CFNUniformR4.signed\_double\_le\_zero}, \texttt{CFNUniformR4.chatgpt\_core\_bound})}
+  Let $G$ be a $2$-torsion-free abelian group. For any finite lists $\alpha, \beta$ in $G$ and any $s \in G$, writing $\alpha + 2\beta$ for $\alpha$ concatenated with two copies of each element of $\beta$,
+  \[
+    T_{2\beta}(s) \le T_{2\beta}(0)
+    \qquad\text{and}\qquad
+    T_{\alpha + 2\beta}(s)\,T_\alpha(0) \le 2^{|\alpha|}\,T_{\alpha + 2\beta}(0).
+  \]
+  In particular, over any finite alphabet $P \subset G$ (such as $\{0,1\}^d$), Dickson's lemma implies that every parity class contains finitely many minimal accessible cores $\alpha$, so $R_d(N) \le \max_\alpha 2^{|\alpha|}/T_\alpha(0) < \infty$ uniformly in $N$.
+  \item \emph{(\texttt{CFNUniformR4.W6\_family\_ratio\_6})}
+  There exists an explicit $10$-column list $W_{6,0}$ in $\{0,1\}^4$, a vector $p_9 = (1,0,0,1,1)$, and a target $s^* = (0,0,2,0,0)$ such that for every $m \in \N$, the list $W_{6,m} = [p_9^{2m}] \mathbin{+\!+} W_{6,0}$ of length $10 + 2m$ satisfies $T_{W_{6,m}}(0) > 0$ and
+  \[
+    T_{W_{6,m}}(s^*) = 6\,T_{W_{6,m}}(0).
+  \]
+  Hence $\sup_{N \ge 10\text{ even}} R_4(N) \ge 6$.
+\end{enumerate}
+\end{theorem}
+
+\section{Relation to Existing Literature}
+
+The central fibre problem sits at the intersection of several classical themes in combinatorics and discrete probability:
+
+\begin{itemize}
+  \item \textbf{Littlewood--Offord theory.} Classic theorems of Erd\H{o}s~\cite{erdos1945} and Kleitman~\cite{kleitman1970} bound the global maximum multiplicity of subset sums $\sum \varepsilon_i v_i$ by $\binom{N}{\lfloor N/2 \rfloor}$ for nonzero vectors $v_i$. Our setting fixes the cardinality $|I| = N/2$ and asks specifically whether the \emph{central} target $0$ (when accessible) attains the global maximum.
+  \item \textbf{Anderson's inequality and discrete unimodality.} In the continuous setting, Anderson's theorem~\cite{anderson1955} and Pr\'ekopa's theorem~\cite{prekopa1973} establish central maximality and preservation of log-concavity under marginals. In the discrete setting, both break down in subtle ways; see Kanter~\cite{kanter1977}, Dharmadhikari and Joag-Dev~\cite{dharmadhikari1988}, Bobkov, Marsiglietti, and Melbourne~\cite{bobkov2022}, and Marsiglietti and Melbourne~\cite{marsiglietti2024}. The failure of $\mathrm{CF}_4$ illustrates this gap starkly for binary vectors.
+  \item \textbf{Rearrangement and majorization.} Our proofs in dimension~$3$ rely heavily on classical rearrangement and majorization arguments in the spirit of Hardy, Littlewood, and P\'olya~\cite{hlp1934} and Marshall, Olkin, and Arnold~\cite{marshall2011}.
+  \item \textbf{Discrete convexity and unimodularity.} In dimensions $d = 1, 2$, the augmented matrix $[(a_i, 1)]$ is totally unimodular, guaranteeing integral midpoints and no central holes (cf.~Murota~\cite{murota2003} and Br\"and\'en--Huh~\cite{branden2020} for discrete convexity frameworks). Dimension~$3$ is notable precisely because total unimodularity is already lost (central holes exist on the two parity-uniform tetrahedra), yet central maximality still survives by binomial compensation.
+  \item \textbf{Formal verification and AI-assisted mathematics.} Following de~Bruijn's criterion~\cite{debruijn1980}, every theorem claimed here is checked by a small trusted kernel (Lean~4.28.0). Our research workflow parallels recent explorations of AI-assisted mathematical discovery~\cite{romeraparedes2024,trinh2024}, while relying exclusively on formal machine verification for rigor.
+\end{itemize}
+
+\begin{remark}[Prior art caveat]
+Literature searches across combinatorics, Littlewood--Offord theory, discrete log-concavity, and discrete convex analysis did not uncover this exact $d=3$ versus $d=4$ threshold with the $8$-column counterexample and twisted-plane lifting theorem. Nevertheless, equivalent formulations may exist in adjacent areas (such as contingency tables with fixed margins, discrete tomography, or signed subset sums). We explicitly welcome pointers to any prior publication.
+\end{remark}
+
+\section{Proof Architecture of Theorem~\ref{thm:cf3}}
+
+The complete Lean~4 proof of Theorem~\ref{thm:cf3} resides in \texttt{CentralFibre/CF3History.lean} and \texttt{CentralFibre/CF3.lean}. We summarize its logical structure:
+
+\begin{enumerate}
+  \item \textbf{Weighted occupation formula.} Grouping occurrences by profile $p \in \{0,1\}^3$ with multiplicity $n_p$ and writing $k_p \in \{0,\dots,n_p\}$ for the number of selected occurrences of $p$, the fibre equals
+  \[
+    F_A(t) = \sum_{\substack{0 \le k_p \le n_p\;\forall p \\ \sum_p (2k_p - n_p)(p,1) = t}} \prod_{p \in \{0,1\}^3} \binom{n_p}{k_p}.
+  \]
+  This equivalence is formalized as \texttt{fibre\_counts\_labelled\_choices} and \texttt{fibre\_weighted\_occupations} in \texttt{CF3History.lean}.
+
+  \item \textbf{Parity classification and symmetry reduction.} Reducing multiplicities modulo~$2$ places each list into a parity word in $\ker_{\mathbb{F}_2}$ of the augmented cube matrix. A kernel-checked finite classification (\texttt{centre\_feasibility\_classification}) separates:
+  \begin{itemize}
+    \item empty lists, zero target, and all-even multiplicity lists (where pairing directly yields $F_A(t) \le F_A(0)$);
+    \item full-support odd-parity cases, handled by induction on the list length (\texttt{cf3\_full\_support\_step});
+    \item incomplete-support cases lacking a full tetrahedral face, plus residual branches reduced via cube symmetries to four canonical representatives with support masks $111$ and $127$ (in $8$-bit indexing of $\{0,1\}^3$).
+  \end{itemize}
+
+  \item \textbf{The two remaining $7$-profile representatives.} On support mask $127$, the four vertices of the even tetrahedron (mask $105$) couple with three antipodal compensating profiles: two of odd multiplicity ($2n+1$, $2v+1$) and one of positive even multiplicity ($2m$, $m \ge 1$). Extracting a single pair from the even compensator applies Pascal's identity to create the $(1,2,1)$ smoothing kernel (\texttt{smoothBandWeight}), converting the discrete parity window sum into the clipped integer length of an intersection of five linear bands (\texttt{parity\_window\_clip}, \texttt{two\_band\_row\_length}, \texttt{two\_band\_length\_level}).
+
+  \item \textbf{Layer-cake and parity compensation.} Decomposing the product of the four tetrahedral binomial weights into nested indicator windows with nonnegative integer coefficients (\texttt{mixed\_three\_product\_layers}) reduces the global comparison to comparing super-level masses on each octagon slice. Parity-induced shifts of one unit are controlled by \texttt{mixed\_radius\_compensation} and \texttt{shifted\_half\_octagon\_centre}. Summing back with nonnegative coefficients closes \texttt{fe\_seven\_representatives} and hence \texttt{CF028.cf3}.
+\end{enumerate}
+
+\section{Counterexamples in Dimensions $d \ge 4$}
+
+\subsection{Minimal $8$-column counterexample ($d = 4$)}
+In \texttt{CentralFibre/CF4Counterexample.lean}, the $4$-bit coordinates of each column in $\{0,1\}^4$ are packed in base~$8$ as $x_0 + 8 x_1 + 64 x_2 + 512 x_3$. The $8$-column list
+\[
+  [73,\, 513,\, 520,\, 64,\, 9,\, 9,\, 576,\, 576]
+\]
+decodes to the four distinct columns of a twisted affine plane together with two repeated pairs:
+\[
+  (1,1,1,0),\quad (1,0,0,1),\quad (0,1,0,1),\quad (0,0,1,0),
+  \quad (1,1,0,0)^{\times 2},\quad (0,0,1,1)^{\times 2}.
+\]
+The half-cardinality central sum is $(2,2,2,2)$, encoded as $2 + 16 + 128 + 1024 = 1170$. Exhaustive kernel-checked enumeration (\texttt{by decide}) confirms $F_A(1170) = 2$ and $F_A(1171) = F_A(1169) = 4$.
+
+\subsection{Lifting twisted affine planes ($d \ge 4$)}
+Module \texttt{CentralFibre/Torsion.lean} establishes exact transport of signed fibre counts under any injective additive map $L : G \to H$ (\texttt{signed\_map}, \texttt{centre\_map}): if $L(0)=0$ and $L$ is injective, then $T_{xs.map\, L}(L(t)) = T_{xs}(t)$. Module \texttt{CentralFibre/TheoremT.lean} uses the three distinct balanced partitions present in a twisted affine plane, plus a fourth coordinate guaranteed by $d \ge 4$, to construct an injective additive embedding carrying an $8$-column seed failure into $\{0,1\}^d$. Both the failure ($2 < 4$) and the exact odd-multiplicity support are formally verified (\texttt{CF030.T}, \texttt{CF030.T\_exactSupport}).
+
+\subsection{Twisted-plane-free failure via Hadamard-$3$ core}
+One might conjecture that twisted affine planes are the sole obstruction to $\mathrm{CF}_4$. Theorem~\ref{thm:holefree}(2) refutes this: the $6$-vertex core $H_6 = [0000, 1111, 0111, 1011, 1101, 1110]$ has no binary $4$-cycle at all (\texttt{H6\_no\_4cycle}), hence cannot contain any twisted affine plane, yet adding the pair $\{1111, 1111\}$ produces central fibre $2$ and competing half-cardinality fibre $3$ at target $(0,0,2,2,0)$.
+
+\subsection{Infinite ratio-$6$ family}
+In \texttt{CentralFibre/UniformBoundR4.lean}, the $10$-column base configuration $W_{6,0}$ attains $T_{W_{6,0}}(0) = 2$ and $T_{W_{6,0}}(s^*) = 12$ (ratio~$6$). Appending $m$ pairs of $p_9 = (1,0,0,1,1)$ applies a $(1,2,1)$ Pascal recurrence along lines indexed by the linear functional $L(v) = 2v_0 - v_1 - v_2$, preserving both the relation $12\,G_0(m,k) = G_s(m,k) + G_s(m,k+1)$ and the symmetry $G_s(m,1-k) = G_s(m,k)$ by induction on $m$. Evaluating at $k = 0$ proves $T_{W_{6,m}}(s^*) = 6\,T_{W_{6,m}}(0) > 0$ for every $m \in \N$.
+
+\section{Hole-Free Dominance and Uniform Boundedness}
+
+\subsection{Recombination identity and $2$-torsion freeness}
+In any $2$-torsion-free abelian group $G$, the exact recombination identity pairs two sign assignments $(\varepsilon, \varepsilon')$ into their common and differing coordinates, yielding
+\[
+  T_{xs}(s + d)\,T_{xs}(s - d) = \mathrm{splitCount}(xs, s, d).
+\]
+In particular, comparing $T_{xs}(0)^2$ against $T_{xs}(s)^2$ decomposes into a sum over reachable even residuals $ys$ of $T_{ys}(0)^2 - T_{ys}(s)^2$ (plus nonnegative terms). When no reachable even residual is a central hole ($T_{ys}(0) > 0$ for all such $ys$), induction on list length proves $T_{xs}(s) \le T_{xs}(0)$ for every target $s$ (\texttt{hereditary\_hole\_free\_domination}). The $2$-torsion-free hypothesis is essential: in $\mathbb{F}_2$, the singleton $[1]$ violates the recombination identity.
+
+\subsection{Uniform bound via Dickson cores}
+For paired elements $2\beta$, counting signed paths and applying $2ab \le a^2 + b^2$ proves $T_{2\beta}(s) \le T_{2\beta}(0)$ in every $2$-torsion-free abelian group (\texttt{signed\_double\_le\_zero}). Combining this with the convolution lower bound $T_\alpha(0)\,T_{2\beta}(0) \le T_{\alpha + 2\beta}(0)$ and total mass upper bound $\sum_u T_\alpha(u) = 2^{|\alpha|}$ gives the master inequality
+\[
+  T_{\alpha + 2\beta}(s)\,T_\alpha(0) \le 2^{|\alpha|}\,T_{\alpha + 2\beta}(0)
+\]
+(\texttt{chatgpt\_core\_bound}). Over any finite alphabet $P$ (such as $\{0,1\}^d$), every parity class $\eta \in \{0,1\}^{|P|}$ admits finitely many componentwise-minimal accessible vectors $\alpha$ (Dickson's lemma), guaranteeing that $R_d(N) \le \max_\alpha 2^{|\alpha|}/T_\alpha(0)$ is uniformly bounded in $N$.
+
+\section{Lean~4.28.0 Formalization and Verification}
+
+All theorems in this paper are formalized in Lean~\texttt{v4.28.0} with Mathlib~\texttt{v4.28.0} (except \texttt{HoleFree.lean} and \texttt{UniformBoundR4.lean}, which require no Mathlib dependency). Table~\ref{tab:modules} lists the verified modules and their main declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of verified Lean~4.28.0 modules in \texttt{central-fibre-lean}.}
+\label{tab:modules}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Key declaration(s) & Mathlib \\
+\midrule
+\texttt{CentralFibre/CF3History.lean} & Foundations for $\mathrm{CF}_3$ & Yes \\
+\texttt{CentralFibre/CF3.lean} & \texttt{CF028.cf3} & Yes \\
+\texttt{CentralFibre/CF4Counterexample.lean} & \texttt{example\_weights}, \texttt{central\_autocorrelation\_bound} & Yes \\
+\texttt{CentralFibre/Torsion.lean} & Signed-count transport lemmas & Yes \\
+\texttt{CentralFibre/TheoremT.lean} & \texttt{CF030.T}, \texttt{CF030.T\_exactSupport} & Yes \\
+\texttt{CentralFibre/HoleFree.lean} & \texttt{hereditary\_hole\_free\_domination}, \texttt{A\_H6\_fails\_CF4} & No \\
+\texttt{CentralFibre/UniformBoundR4.lean} & \texttt{signed\_double\_le\_zero}, \texttt{chatgpt\_core\_bound}, \texttt{W6\_family\_ratio\_6} & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Automated checks confirm zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{ofReduceBool}, \texttt{axiom}, or \texttt{unsafe} in code across all Lean files, and \texttt{\#print axioms} in the root module \texttt{CentralFibre.lean} reports only subsets of the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}. The full verification log is archived in \texttt{VERIFICATION\_LOG.txt}.
+
+\subsection*{Reproducibility}
+The standalone repository can be verified with standard Lake tooling:
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean CentralFibre.lean
+\end{verbatim}
+
+\subsection*{AI Assistance Disclosure}
+This project was directed by an independent researcher. Large language models were used to assist mathematical exploration, conjecture generation, proof structuring, and Lean tactic drafting. No theorem relies on trust in any AI output: every claim in Theorems~\ref{thm:cf3}--\ref{thm:uniform} is independently verified by the Lean~4.28.0 kernel.
+
+\section{Open Problems}
+
+We highlight two natural open problems arising from this work:
+
+\begin{openproblem}[Circuit-excess characterization]
+For a subset $S \subseteq \{0,1\}^d$, define a \emph{circuit} of $S$ to be a minimal linearly dependent subset of augmented vectors $\{(p,1) : p \in S\}$, with primitive integer relation $w$, and define its \emph{excess} by $e(w) := \sum_g (|w_g| - 1)$. Does central fibre maximality hold for all multiplicities supported on $S$ (with accessible centre) if and only if every circuit of $S$ satisfies $e(w) \le 1$?
+
+Note that all $20$ circuits of $\{0,1\}^3$ satisfy $e(w) \le 1$, whereas $\{0,1\}^4$ introduces circuits of excess $2, 3,$ and $4$. An affirmative answer would give a conceptual, case-free proof of $\mathrm{CF}_3$ and a general characterization in arbitrary dimension.
+\end{openproblem}
+
+\begin{openproblem}[Optimal uniform constant in dimension~$4$]
+Determine the exact value of
+\[
+  R_4 := \sup_{\substack{N \ge 2\text{ even}}} R_4(N).
+\]
+Theorem~\ref{thm:uniform} proves $6 \le R_4 < \infty$. Non-formalized Dickson-core certificates currently narrow the upper bound to $R_4 \le \sqrt{3465} \approx 58.864$, and all rank-$1$ circuits of $\{0,1\}^4$ obey the bound~$6$. It remains open whether $R_4 = 6$.
+\end{openproblem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

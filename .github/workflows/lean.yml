@@ -1,0 +1,99 @@
+name: Lean 4 Build & Axiom Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean package (with Mathlib cache)
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+          test: false
+          lint: false
+
+      - name: Scan for forbidden tokens (comments stripped)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          forbidden = re.compile(r'\b(sorry|admit|native_decide|ofReduceBool|sorryAx)\b|^\s*(axiom|unsafe)\b', re.M)
+          files = [pathlib.Path("CentralFibre.lean")] + sorted(pathlib.Path("CentralFibre").glob("*.lean"))
+          for f in files:
+              raw = f.read_text(encoding="utf-8")
+              # Strip Lean block comments (handles nesting) and line comments
+              out, i, depth, n = [], 0, 0, len(raw)
+              while i < n:
+                  if raw[i:i+2] == '/-':
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and raw[i:i+2] == '-/':
+                      depth -= 1
+                      i += 2
+                  elif depth == 0 and raw[i:i+2] == '--':
+                      j = raw.find('\n', i)
+                      i = n if j == -1 else j
+                  elif depth == 0:
+                      out.append(raw[i])
+                      i += 1
+                  else:
+                      i += 1
+              code = ''.join(out)
+              m = forbidden.search(code)
+              if m:
+                  print(f"ERROR: Forbidden token '{m.group(0)}' in code of {f}")
+                  sys.exit(1)
+          print(f"OK: {len(files)} Lean files clean (comments stripped).")
+          PY
+
+      - name: Verify axioms of all main theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean CentralFibre.lean > VERIFICATION_LOG.txt 2>&1
+          cat VERIFICATION_LOG.txt
+          python3 - <<'PY'
+          import re, sys
+          with open("VERIFICATION_LOG.txt", "r", encoding="utf-8") as f:
+              text = f.read()
+          if re.search(r'\b(sorryAx|ofReduceBool|declaration uses)\b', text):
+              print("ERROR: Forbidden axiom dependency detected.")
+              sys.exit(1)
+          expected = [
+              "CF028.cf3",
+              "CentralFibre.example_weights",
+              "CentralFibre.central_autocorrelation_bound",
+              "CF030.T",
+              "CF030.T_exactSupport",
+              "CFNHoleFree.recomb_signed_eq",
+              "CFNHoleFree.hereditary_hole_free_domination",
+              "CFNHoleFree.A_H6_fails_CF4",
+              "CFNHoleFree.H6_no_4cycle",
+              "CFNUniformR4.signed_double_le_zero",
+              "CFNUniformR4.chatgpt_core_bound",
+              "CFNUniformR4.W6_family_ratio_6",
+          ]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in expected:
+              m_dep = re.search(rf"'{re.escape(name)}' depends on axioms: \[([^\]]*)\]", text)
+              m_none = re.search(rf"'{re.escape(name)}' does not depend on any axioms", text)
+              if m_dep:
+                  axioms = {a.strip() for a in m_dep.group(1).split(",") if a.strip()}
+                  bad = axioms - allowed
+                  if bad:
+                      print(f"ERROR: Unexpected axioms for {name}: {sorted(bad)}")
+                      sys.exit(1)
+              elif not m_none:
+                  print(f"ERROR: Missing #print axioms output for {name}")
+                  sys.exit(1)
+          print(f"OK: All {len(expected)} theorems verified with standard axioms only.")
+          PY
