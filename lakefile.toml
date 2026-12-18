@@ -1,4 +1,4 @@
-name = "central-fibre-lean"
+name = "central_fibre_lean"
 version = "1.0.0"
 keywords = ["math", "combinatorics", "lean4"]
 defaultTargets = ["CentralFibre"]

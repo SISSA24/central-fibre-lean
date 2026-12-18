@@ -111,6 +111,6 @@
       "configFile": "lakefile.lean"
     }
   ],
-  "name": "central-fibre-lean",
+  "name": "central_fibre_lean",
   "lakeDir": ".lake"
 }
