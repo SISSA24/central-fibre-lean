@@ -236,19 +236,21 @@ All theorems in this paper are formalized in Lean~\texttt{v4.28.0} with Mathlib~
 
 \begin{table}[ht]
 \centering
-\caption{Summary of verified Lean~4.28.0 modules in \texttt{central-fibre-lean}.}
+\caption{Summary of verified Lean~4.28.0 modules under \texttt{CentralFibre/} in \texttt{central-fibre-lean}.}
 \label{tab:modules}
-\begin{tabular}{@{}lll@{}}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{9.2cm}c@{}}
 \toprule
 Module & Key declaration(s) & Mathlib \\
 \midrule
-\texttt{CentralFibre/CF3History.lean} & Foundations for $\mathrm{CF}_3$ & Yes \\
-\texttt{CentralFibre/CF3.lean} & \texttt{CF028.cf3} & Yes \\
-\texttt{CentralFibre/CF4Counterexample.lean} & \texttt{example\_weights}, \texttt{central\_autocorrelation\_bound} & Yes \\
-\texttt{CentralFibre/Torsion.lean} & Signed-count transport lemmas & Yes \\
-\texttt{CentralFibre/TheoremT.lean} & \texttt{CF030.T}, \texttt{CF030.T\_exactSupport} & Yes \\
-\texttt{CentralFibre/HoleFree.lean} & \texttt{hereditary\_hole\_free\_domination}, \texttt{A\_H6\_fails\_CF4} & No \\
-\texttt{CentralFibre/UniformBoundR4.lean} & \texttt{signed\_double\_le\_zero}, \texttt{chatgpt\_core\_bound}, \texttt{W6\_family\_ratio\_6} & No \\
+\texttt{CF3History.lean} & Foundations for $\mathrm{CF}_3$ & Yes \\
+\texttt{CF3.lean} & \texttt{CF028.cf3} & Yes \\
+\texttt{CF4Counterexample.lean} & \texttt{example\_weights}, \texttt{central\_autocorrelation\_bound} & Yes \\
+\texttt{Torsion.lean} & Signed-count transport lemmas & Yes \\
+\texttt{TheoremT.lean} & \texttt{CF030.T}, \texttt{CF030.T\_exactSupport} & Yes \\
+\texttt{HoleFree.lean} & \texttt{hereditary\_hole\_free\_domination}, \texttt{A\_H6\_fails\_CF4}, \texttt{H6\_no\_4cycle} & No \\
+\texttt{UniformBoundR4.lean} & \texttt{signed\_double\_le\_zero}, \texttt{chatgpt\_core\_bound}, \texttt{W6\_family\_ratio\_6} & No \\
 \bottomrule
 \end{tabular}
 \end{table}
