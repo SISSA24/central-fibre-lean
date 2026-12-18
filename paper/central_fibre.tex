@@ -255,8 +255,13 @@ Module & Key declaration(s) & Mathlib \\
 
 Automated checks confirm zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{ofReduceBool}, \texttt{axiom}, or \texttt{unsafe} in code across all Lean files, and \texttt{\#print axioms} in the root module \texttt{CentralFibre.lean} reports only subsets of the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}. The full verification log is archived in \texttt{VERIFICATION\_LOG.txt}.
 
-\subsection*{Reproducibility}
-The standalone repository can be verified with standard Lake tooling:
+\subsection*{Reproducibility and Archived Artifact}
+The standalone Lean~4.28.0 repository (with GitHub Actions CI verification) and its permanent Zenodo archive are publicly available at:
+\begin{itemize}
+  \item Repository: \url{https://github.com/SISSA24/central-fibre-lean}
+  \item Archived release (\texttt{v1.0.0}): \url{https://doi.org/10.5281/zenodo.25399147} (concept DOI: \url{https://doi.org/10.5281/zenodo.25399146})
+\end{itemize}
+The repository can be verified locally with standard Lake tooling:
 \begin{verbatim}
 lake exe cache get
 lake build
