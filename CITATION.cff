@@ -3,7 +3,10 @@ message: "If you use this Lean 4 formalization or accompanying preprint, please 
 type: software
 title: "Central Fibre Maximality for Half-Cardinality Subsets of {0,1}^d: A Lean 4 Formalization in Dimension 3 and Counterexamples in Dimension >= 4"
 version: 1.0.0
+doi: 10.5281/zenodo.25399147
 date-released: 2026-12-18
+repository-code: "https://github.com/SISSA24/central-fibre-lean"
+url: "https://zenodo.org/records/25399147"
 license: MIT
 authors:
   - family-names: "EL Moussaoui"

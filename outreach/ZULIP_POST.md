@@ -26,8 +26,8 @@ The repository also formalizes:
 
 All 12 audited declarations compile cleanly with zero `sorry`/`admit`/`native_decide`, using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-- **Repository (with CI):** `<GITHUB_URL>`
-- **Preprint & DOI:** `<ZENODO_DOI_URL>`
+- **Repository (with green CI):** https://github.com/SISSA24/central-fibre-lean
+- **Archived Release & DOI (Zenodo):** https://doi.org/10.5281/zenodo.25399147
 
 *(Disclosure: I'm an independent researcher; AI models assisted with exploration, proof structuring, and Lean tactic drafting, and all results are kernel-checked in Lean 4.28.0.)*
 

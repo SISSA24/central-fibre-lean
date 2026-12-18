@@ -1,8 +1,12 @@
 # Central Fibre Maximality for Half-Cardinality Subsets of {0,1}^d
 
+[![Lean 4 Build & Axiom Check](https://github.com/SISSA24/central-fibre-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/SISSA24/central-fibre-lean/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399147.svg)](https://doi.org/10.5281/zenodo.25399147)
+
 A Lean 4.28.0 formalization and preprint studying when the central (balanced) fibre maximizes the number of half-cardinality subsets of a finite multiset in `{0,1}^d`.
 
 - **Author:** Aissa EL Moussaoui (Independent Researcher)
+- **DOI (v1.0.0):** [10.5281/zenodo.25399147](https://doi.org/10.5281/zenodo.25399147) (Concept DOI: [10.5281/zenodo.25399146](https://doi.org/10.5281/zenodo.25399146))
 - **Toolchain:** Lean `v4.28.0` / Mathlib `v4.28.0`
 - **License:** MIT
 - **Status:** Complete, zero `sorry`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`)

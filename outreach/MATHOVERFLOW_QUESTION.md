@@ -20,7 +20,7 @@ I have a machine-verified (Lean 4.28.0, standard axioms only) proof and countere
 3. **$\mathrm{CF}_d$ fails for all $d \ge 4$**, via an $8$-column dressing of any twisted affine plane, and also in $\{0,1\}^4$ without any binary $4$-cycle (a $6$-vertex Hadamard-$3$ core plus one repeated pair gives $F_A(c) = 2 < 3$).
 4. In $d = 4$, the ratio $R_4(N) = \sup_A \max_y F_A(y)/F_A(c)$ is uniformly bounded in $N$ (by Dickson's lemma on minimal accessible parity cores), and an explicit infinite family of length $10 + 2m$ achieves exact ratio $6$ for all $m \ge 0$.
 
-Preprint and Lean 4.28.0 formalization: `<GITHUB_URL>` / `<ZENODO_DOI_URL>`.
+Preprint and Lean 4.28.0 formalization: https://github.com/SISSA24/central-fibre-lean / https://doi.org/10.5281/zenodo.25399147.
 
 **Questions:**
 1. Is this exact threshold ($d = 3$ true, $d = 4$ false with $8$-column counterexample) already known in the literature—perhaps in the language of contingency tables with fixed margins, discrete tomography, signed subset sums, or discrete Anderson-type inequalities?
