@@ -58,7 +58,8 @@ $modules = @(
     'Torsion',
     'TheoremT',
     'HoleFree',
-    'UniformBoundR4'
+    'UniformBoundR4',
+    'ExcessZero'
 )
 
 $totalSw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -123,7 +124,8 @@ try {
         'CFNHoleFree.H6_no_4cycle',
         'CFNUniformR4.signed_double_le_zero',
         'CFNUniformR4.chatgpt_core_bound',
-        'CFNUniformR4.W6_family_ratio_6'
+        'CFNUniformR4.W6_family_ratio_6',
+        'ExcessZero.central_maximal'
     )
     $allowed = @('propext', 'Classical.choice', 'Quot.sound')
 

@@ -5,6 +5,7 @@ import CentralFibre.Torsion
 import CentralFibre.TheoremT
 import CentralFibre.HoleFree
 import CentralFibre.UniformBoundR4
+import CentralFibre.ExcessZero
 
 #print axioms CF028.cf3
 #print axioms CentralFibre.example_weights
@@ -18,3 +19,4 @@ import CentralFibre.UniformBoundR4
 #print axioms CFNUniformR4.signed_double_le_zero
 #print axioms CFNUniformR4.chatgpt_core_bound
 #print axioms CFNUniformR4.W6_family_ratio_6
+#print axioms ExcessZero.central_maximal

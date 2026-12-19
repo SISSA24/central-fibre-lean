@@ -10,3 +10,4 @@
 'CFNUniformR4.signed_double_le_zero' depends on axioms: [propext, Quot.sound]
 'CFNUniformR4.chatgpt_core_bound' depends on axioms: [propext, Quot.sound]
 'CFNUniformR4.W6_family_ratio_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExcessZero.central_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]

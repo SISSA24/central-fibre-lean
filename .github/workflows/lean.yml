@@ -81,6 +81,7 @@ jobs:
               "CFNUniformR4.signed_double_le_zero",
               "CFNUniformR4.chatgpt_core_bound",
               "CFNUniformR4.W6_family_ratio_6",
+              "ExcessZero.central_maximal",
           ]
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for name in expected:

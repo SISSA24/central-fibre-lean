@@ -38,7 +38,7 @@
 
 \author{Aissa EL Moussaoui}
 \address{Independent Researcher}
-\date{December 18, 2026}
+\date{December 18, 2026; revised December 2026 (v1.1.0)}
 
 \begin{document}
 
@@ -52,8 +52,9 @@ We establish a sharp dimensional threshold between $d = 3$ and $d = 4$, complete
   \item For every $d \ge 4$, every twisted affine plane in $\{0,1\}^d$ admits an $8$-column dressing by two pairs with central fibre $2$ and a half-cardinality competitor of size $4$ (\texttt{CF030.T}, \texttt{CF030.T\_exactSupport}).
   \item On any $2$-torsion-free abelian group, the absence of hereditary central holes implies central maximality for all targets (\texttt{CFNHoleFree.hereditary\_hole\_free\_domination}). Yet $\mathrm{CF}_4$ also fails without any twisted affine plane: an $8$-column multiset built on a $6$-vertex Hadamard-$3$ core has central fibre $2 < 3$ and zero binary $4$-cycles (\texttt{CFNHoleFree.A\_H6\_fails\_CF4}, \texttt{CFNHoleFree.H6\_no\_4cycle}).
   \item On any $2$-torsion-free abelian group, paired elements obey an autocorrelation bound and a Dickson-core master inequality (\texttt{CFNUniformR4.signed\_double\_le\_zero}, \texttt{CFNUniformR4.chatgpt\_core\_bound}) ensuring that the worst-case ratio $R_4(N) = \sup_A \max_y F_A(y)/F_A(c)$ is uniformly bounded in $N$. Moreover, an explicit infinite family of length $10 + 2m$ in $\{0,1\}^4$ achieves exact ratio $6$ for all $m \ge 0$ (\texttt{CFNUniformR4.W6\_family\_ratio\_6}).
+  \item In every dimension, if every circuit of the augmented support admits a relation with all nonzero coefficients equal to $\pm 1$ (circuit excess~$0$), then the central fibre is maximal for every multiset on that support with accessible centre, and for every target (\texttt{ExcessZero.central\_maximal}).
 \end{enumerate}
-We also discuss potential prior art under alternative terminology and formulate two open problems on circuit-excess characterizations and the exact value of $\sup_N R_4(N)$.
+We also discuss potential prior art under alternative terminology and formulate two open problems on circuit-excess characterizations (whose excess-zero case is settled by item~6) and the exact value of $\sup_N R_4(N)$.
 \end{abstract}
 
 \maketitle
@@ -152,6 +153,17 @@ Finally, let $R_d(N) := \sup \{ \max_{t_{d+1}=0} F_A(t) / F_A(0) : A \in (\{0,1\
 \end{enumerate}
 \end{theorem}
 
+The last result settles the excess-zero case of Open Problem~\ref{op:excess} in every dimension. A \emph{circuit} of a finite set $S \subset \Z^m$ is a minimal linearly dependent subset of $S$; its integer relations are the integer multiples of a primitive relation with full support.
+
+\begin{theorem}[Excess-zero supports --- \texttt{ExcessZero.central\_maximal}]
+\label{thm:excess0}
+Let $S$ be a finite set of vectors in $\Z^m$ such that every circuit of $S$ admits a relation all of whose nonzero coefficients equal $\pm 1$. Then for every finite list $xs$ with entries in $S$ and $T_{xs}(0) > 0$,
+\[
+  T_{xs}(s) \le T_{xs}(0) \qquad \text{for all } s \in \Z^m.
+\]
+In particular, for every $d \ge 1$ and every $S \subseteq \{0,1\}^d$ such that all circuits of the augmented vectors $\{(p,1) : p \in S\}$ have excess $0$, every multiset $A$ supported on $S$ with $F_A(0) > 0$ satisfies $F_A(t) \le F_A(0)$ for all $t \in \Z^{d+1}$.
+\end{theorem}
+
 \section{Relation to Existing Literature}
 
 The central fibre problem sits at the intersection of several classical themes in combinatorics and discrete probability:
@@ -230,9 +242,29 @@ For paired elements $2\beta$, counting signed paths and applying $2ab \le a^2 + 
 \]
 (\texttt{chatgpt\_core\_bound}). Over any finite alphabet $P$ (such as $\{0,1\}^d$), every parity class $\eta \in \{0,1\}^{|P|}$ admits finitely many componentwise-minimal accessible vectors $\alpha$ (Dickson's lemma), guaranteeing that $R_d(N) \le \max_\alpha 2^{|\alpha|}/T_\alpha(0)$ is uniformly bounded in $N$.
 
+\subsection{Excess-zero supports}
+\label{sec:excess0}
+Theorem~\ref{thm:excess0} follows from Theorem~\ref{thm:holefree}(1) once hereditary central holes are excluded. We sketch the paper argument.
+
+\emph{Step 1 (unimodularity).} Let $B \subseteq S$ be a basis of the span of $S$ and let $a \in S \setminus B$. The circuit contained in $B \cup \{a\}$ contains $a$, and its $\pm 1$ relation writes $a$ as an integer combination of $B$. Hence every basis of $S$ generates the lattice $\Z S$. Consequently, for every $r \in \N^S$ and every $b \in \Z S$, the polytope
+\[
+  P(r,b) = \Bigl\{ z \in \mathbb{R}^S : \sum_{p \in S} z_p\, p = b,\ 0 \le z \le r \Bigr\}
+\]
+has integral vertices: at a vertex, the coordinates strictly between their bounds index linearly independent vectors, which extend to a basis $B$; the other coordinates equal $0$ or $r_p$, and $z_B$ is the coordinate vector, in the lattice basis $B$, of a point of $\Z S$.
+
+\emph{Step 2 (no hereditary holes).} Let $T_{xs}(0) > 0$ and let $ys$ be a reachable even residual, obtained from $xs$ by deleting a sublist $D$ whose signs sum to $0$, so that $T_D(0) > 0$. Let $r$ be the multiplicity vector of $ys$ and $b = \frac12 \sum_p r_p\, p$. The point $z = r/2$ lies in $P(r,b)$, and $b$ is the difference of the half-sums of $xs$ and of $D$, which both lie in $\Z S$. By Step~1, $P(r,b)$ contains an integral point, i.e.\ a choice of $k_p \in \{0, \dots, r_p\}$ occurrences of each $p$ with sum $b$. Hence $T_{ys}(0) > 0$.
+
+\emph{Step 3.} Theorem~\ref{thm:holefree}(1) now gives $T_{xs}(s) \le T_{xs}(0)$ for every $s$.
+
+The Lean proof in \texttt{CentralFibre/ExcessZero.lean} follows a purely discrete route to the same absence of hereditary holes. It builds an integer relation from the parities of the residual, reduces it by $\pm 1$ circuits without changing parities, and peels off a balanced block, by induction on the length. Its hypothesis \texttt{AllUnit} states that every inclusion-minimal dependent sublist of $S$ admits a relation with coefficients in $\{0, \pm 1\}$.
+
+\begin{remark}
+The hypothesis of Theorem~\ref{thm:excess0} is equivalent to the unimodularity of $S$, i.e.\ every basis of $S$ generates $\Z S$. Indeed, if a primitive circuit relation had a coefficient $|c_a| \ge 2$, a basis containing the circuit minus $a$ would not generate $a$ over $\Z$. It holds whenever the augmented matrix is totally unimodular, as in dimensions $d \le 2$. It fails for the whole cube $\{0,1\}^3$: the even tetrahedron together with $111$ forms a circuit of excess~$1$, with relation $-(000,1) + (011,1) + (101,1) + (110,1) - 2\,(111,1) = 0$. Theorem~\ref{thm:excess0} therefore complements, but does not reprove, Theorem~\ref{thm:cf3}.
+\end{remark}
+
 \section{Lean~4.28.0 Formalization and Verification}
 
-All theorems in this paper are formalized in Lean~\texttt{v4.28.0} with Mathlib~\texttt{v4.28.0} (except \texttt{HoleFree.lean} and \texttt{UniformBoundR4.lean}, which require no Mathlib dependency). Table~\ref{tab:modules} lists the verified modules and their main declarations.
+All theorems in this paper are formalized in Lean~\texttt{v4.28.0} with Mathlib~\texttt{v4.28.0} (except \texttt{HoleFree.lean}, \texttt{UniformBoundR4.lean} and \texttt{ExcessZero.lean}, which require no Mathlib dependency). Table~\ref{tab:modules} lists the verified modules and their main declarations.
 
 \begin{table}[ht]
 \centering
@@ -251,6 +283,7 @@ Module & Key declaration(s) & Mathlib \\
 \texttt{TheoremT.lean} & \texttt{CF030.T}, \texttt{CF030.T\_exactSupport} & Yes \\
 \texttt{HoleFree.lean} & \texttt{hereditary\_hole\_free\_domination}, \texttt{A\_H6\_fails\_CF4}, \texttt{H6\_no\_4cycle} & No \\
 \texttt{UniformBoundR4.lean} & \texttt{signed\_double\_le\_zero}, \texttt{chatgpt\_core\_bound}, \texttt{W6\_family\_ratio\_6} & No \\
+\texttt{ExcessZero.lean} & \texttt{central\_maximal} & No \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -261,7 +294,7 @@ Automated checks confirm zero occurrences of \texttt{sorry}, \texttt{admit}, \te
 The standalone Lean~4.28.0 repository (with GitHub Actions CI verification) and its permanent Zenodo archive are publicly available at:
 \begin{itemize}
   \item Repository: \url{https://github.com/SISSA24/central-fibre-lean}
-  \item Archived release (\texttt{v1.0.0}): \url{https://doi.org/10.5281/zenodo.25399147} (concept DOI: \url{https://doi.org/10.5281/zenodo.25399146})
+  \item Archived releases: \texttt{v1.0.0} \url{https://doi.org/10.5281/zenodo.25399147}, \texttt{v1.0.1} \url{https://doi.org/10.5281/zenodo.25399667}; all versions, including \texttt{v1.1.0}: concept DOI \url{https://doi.org/10.5281/zenodo.25399146}
 \end{itemize}
 The repository can be verified locally with standard Lake tooling:
 \begin{verbatim}
@@ -271,16 +304,17 @@ lake env lean CentralFibre.lean
 \end{verbatim}
 
 \subsection*{AI Assistance Disclosure}
-This project was directed by an independent researcher. Large language models were used to assist mathematical exploration, conjecture generation, proof structuring, and Lean tactic drafting. No theorem relies on trust in any AI output: every claim in Theorems~\ref{thm:cf3}--\ref{thm:uniform} is independently verified by the Lean~4.28.0 kernel.
+This project was directed by an independent researcher. Large language models were used to assist mathematical exploration, conjecture generation, proof structuring, and Lean tactic drafting. No theorem relies on trust in any AI output: every claim in Theorems~\ref{thm:cf3}--\ref{thm:excess0} is independently verified by the Lean~4.28.0 kernel.
 
 \section{Open Problems}
 
 We highlight two natural open problems arising from this work:
 
 \begin{openproblem}[Circuit-excess characterization]
+\label{op:excess}
 For a subset $S \subseteq \{0,1\}^d$, define a \emph{circuit} of $S$ to be a minimal linearly dependent subset of augmented vectors $\{(p,1) : p \in S\}$, with primitive integer relation $w$, and define its \emph{excess} by $e(w) := \sum_g (|w_g| - 1)$. Does central fibre maximality hold for all multiplicities supported on $S$ (with accessible centre) if and only if every circuit of $S$ satisfies $e(w) \le 1$?
 
-Note that all $20$ circuits of $\{0,1\}^3$ satisfy $e(w) \le 1$, whereas $\{0,1\}^4$ introduces circuits of excess $2, 3,$ and $4$. An affirmative answer would give a conceptual, case-free proof of $\mathrm{CF}_3$ and a general characterization in arbitrary dimension.
+Note that all $20$ circuits of $\{0,1\}^3$ satisfy $e(w) \le 1$, whereas $\{0,1\}^4$ introduces circuits of excess $2$ and $4$: its $1348$ circuits have excess $0$, $1$, $2$ and $4$, with multiplicities $532$, $160$, $496$ and $160$, and none has excess~$3$. Theorem~\ref{thm:excess0} proves the sufficiency direction when every circuit has excess~$0$, in every dimension. The sufficiency direction remains open for supports with circuits of excess~$1$ in dimension $d \ge 4$ (in dimension~$3$ it is Theorem~\ref{thm:cf3}). An affirmative answer would give a conceptual, case-free proof of $\mathrm{CF}_3$ and a general characterization in arbitrary dimension.
 \end{openproblem}
 
 \begin{openproblem}[Optimal uniform constant in dimension~$4$]
@@ -290,6 +324,13 @@ Determine the exact value of
 \]
 Theorem~\ref{thm:uniform} proves $6 \le R_4 < \infty$. Non-formalized Dickson-core certificates currently narrow the upper bound to $R_4 \le \sqrt{3465} \approx 58.864$, and all rank-$1$ circuits of $\{0,1\}^4$ obey the bound~$6$. It remains open whether $R_4 = 6$.
 \end{openproblem}
+
+\subsection*{Revision history}
+\begin{itemize}
+  \item \texttt{v1.1.0}: added Theorem~\ref{thm:excess0} and its Lean formalization (\texttt{CentralFibre/ExcessZero.lean}); corrected the circuit census of $\{0,1\}^4$ in Open Problem~\ref{op:excess}, where \texttt{v1.0.0} and \texttt{v1.0.1} wrongly listed circuits of excess~$3$.
+  \item \texttt{v1.0.1}: layout of Table~\ref{tab:modules} and compiled PDF.
+  \item \texttt{v1.0.0}: initial release.
+\end{itemize}
 
 \bibliographystyle{plain}
 \bibliography{references}
