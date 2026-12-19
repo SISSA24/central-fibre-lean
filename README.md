@@ -6,7 +6,7 @@
 A Lean 4.28.0 formalization and preprint studying when the central (balanced) fibre maximizes the number of half-cardinality subsets of a finite multiset in `{0,1}^d`.
 
 - **Author:** Aissa EL Moussaoui (Independent Researcher)
-- **DOI (all versions, concept):** [10.5281/zenodo.25399146](https://doi.org/10.5281/zenodo.25399146) · v1.0.0: [10.5281/zenodo.25399147](https://doi.org/10.5281/zenodo.25399147) · v1.0.1: [10.5281/zenodo.25399667](https://doi.org/10.5281/zenodo.25399667) · v1.1.0 (latest): resolved by the concept DOI
+- **DOI (all versions, concept):** [10.5281/zenodo.25399146](https://doi.org/10.5281/zenodo.25399146) · v1.0.0: [10.5281/zenodo.25399147](https://doi.org/10.5281/zenodo.25399147) · v1.0.1: [10.5281/zenodo.25399667](https://doi.org/10.5281/zenodo.25399667) · v1.1.0 (latest): [10.5281/zenodo.25421728](https://doi.org/10.5281/zenodo.25421728)
 - **Toolchain:** Lean `v4.28.0` / Mathlib `v4.28.0`
 - **License:** MIT
 - **Status:** Complete, zero `sorry`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`)
